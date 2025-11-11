@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>GitHub OAuth Demo</title>
+  <style>
+    body { font-family: Arial; margin: 30px; }
+    .repo { margin: 8px 0; padding: 10px; border: 1px solid #ccc; border-radius: 6px; }
+  </style>
+</head>
+<body>
+  <h1>Login with GitHub</h1>
+  <button id="loginBtn">🔗 Sign in with GitHub</button>
+
+  <div id="output" style="margin-top: 20px;"></div>
+
+  <script>
+    const loginBtn = document.getElementById("loginBtn");
+    const output = document.getElementById("output");
+
+    loginBtn.addEventListener("click", () => {
+      // Step 1: Redirect to GitHub auth (your Django view)
+      window.location.href = "http://127.0.0.1:8000/v1/auth/github/login/";
+    });
+
+    // Step 2: When redirected back to callback with ?code=...
+    const params = new URLSearchParams(window.location.search);
+    const code = params.get("code");
+
+    if (code) {
+      fetch(`http://127.0.0.1:8000/v1/auth/github/callback/?code=${code}`)
+        .then(res => res.json())
+        .then(data => {
+          console.log(data);
+
+          if (data.status === "success") {
+            const user = data.user;
+            output.innerHTML = `
+              <h2>Welcome ${user.login}</h2>
+              <img src="${user.avatar_url}" width="80" style="border-radius:50%"><br>
+              <a href="${user.profile_url}" target="_blank">${user.profile_url}</a>
+              <h3>Your Repositories:</h3>
+              ${data.repositories.map(repo => `
+                <div class="repo">
+                  <strong>${repo.name}</strong><br>
+                  <a href="${repo.url}" target="_blank">${repo.url}</a><br>
+                  Language: ${repo.language || 'N/A'}
+                </div>
+              `).join('')}
+            `;
+          } else {
+            output.innerHTML = `<p style="color:red;">Error: ${data.message}</p>`;
+          }
+        })
+        .catch(err => {
+          console.error(err);
+          output.innerHTML = `<p style="color:red;">Request failed</p>`;
+        });
+    }
+  </script>
+</body>
+</html>
+
