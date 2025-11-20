@@ -29,6 +29,10 @@ GITHUB_CLIENT_ID = os.getenv("GITHUB_CLIENT_ID")
 
 GITHUB_CLIENT_SECRET = os.getenv("GITHUB_CLIENT_SECRET")
 
+GITLAB_CLIENT_ID = os.getenv("GITLAB_CLIENT_ID")
+
+GITLAB_CLIENT_SECRET = os.getenv("GITLAB_CLIENT_SECRET")
+
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
 
 ENCRYPTION_KEY = Fernet.generate_key().decode()
@@ -87,8 +91,12 @@ WSGI_APPLICATION = 'AITool.wsgi.application'
 
 DATABASES = {
     'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+        'ENGINE': 'django.db.backends.mysql',
+        'NAME': 'readmegen',
+        'USER':'root',
+        'HOST': 'localhost',
+        'PORT': '3306',
+        'PASSWORD':'tarun831',
     }
 }
 
@@ -134,3 +142,22 @@ STATIC_URL = 'static/'
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
+OAUTH_PROVIDERS = {
+    "github": {
+        "client_id": GITHUB_CLIENT_ID,
+        "client_secret": GITHUB_CLIENT_SECRET,
+        "auth_url": "https://github.com/login/oauth/authorize",
+        "token_url": "https://github.com/login/oauth/access_token",
+        "user_api_url": "https://api.github.com/user",
+        "scope": "read:user user:email repo"
+    },
+
+    "gitlab": {
+        "client_id": GITLAB_CLIENT_ID,
+        "client_secret": GITLAB_CLIENT_SECRET,
+        "auth_url": "https://gitlab.com/oauth/authorize",
+        "token_url": "https://gitlab.com/oauth/token",
+        "user_api_url": "https://gitlab.com/api/v4/user",
+        "scope": "read_user api"
+    }
+}

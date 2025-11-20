@@ -1,0 +1,43 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Multi OAuth Login</title>
+</head>
+<body>
+  <h1>Login with</h1>
+  <button onclick="login('github')">Login with GitHub</button>
+  <button onclick="login('gitlab')">Login with GitLab</button>
+
+  <div id="out"></div>
+
+<script>
+function login(provider) {
+  // redirect user to Django oauth_login (which redirects to provider)
+  window.location.href = `http://127.0.0.1:8000/v1/auth/${provider}/login/`;
+}
+
+// If provider redirected back to callback which returns JSON, front-end fetches it via code param
+(async function handleCallback() {
+  const params = new URLSearchParams(location.search);
+  const code = params.get('code');
+  if (!code) return;
+
+  // detect provider from URL path, e.g. /auth/github/callback/?code=...
+  const pathParts = location.pathname.split('/');
+  const providerIndex = pathParts.indexOf('auth') + 1;
+  const provider = pathParts[providerIndex];
+
+  try {
+    const res = await fetch(`http://127.0.0.1:8000/v1/auth/${provider}/callback/?code=${code}`, {
+      credentials: 'include'
+    });
+    const data = await res.json();
+    document.getElementById('out').innerText = JSON.stringify(data, null, 2);
+  } catch (err) {
+    document.getElementById('out').innerText = 'Error: ' + err.message;
+  }
+})();
+</script>
+</body>
+</html>
